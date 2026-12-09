@@ -3,7 +3,7 @@ import sys
 import json
 import requests
 from yt_dlp import YoutubeDL
-from moviepy.editor import VideoFileClip, TextClip, CompositeVideoClip, AudioFileClip, afx
+from moviepy import VideoFileClip, TextClip, CompositeVideoClip, AudioFileClip, vfx
 
 def fetch_top_video(api_key, channel_ids):
     print("🤖 Zane Engine: Scanning target channels for peak attention...")
@@ -33,27 +33,25 @@ def render_zane_spectacle(video_url, config):
         ydl.download([video_url])
         
     print("✂️ Executing visual transformations and fingerprinting...")
-    clip = VideoFileClip(raw_path).subclip(30, 80)
-    flipped = clip.fx(VideoFileClip.horizontal_flip)
+    clip = VideoFileClip(raw_path).subclipped(30, 80)
+    flipped = clip.with_effects([vfx.MirrorX()])
     
     w, h = flipped.size
     target_w = int(h * (9/16))
     x1 = (w - target_w) // 2
-    cropped = flipped.crop(x1=x1, y1=0, width=target_w, height=h)
+    cropped = flipped.cropped(x1=x1, y1=0, width=target_w, height=h)
     
     print("🎵 Creating Audio Layer...")
-    # Creates temporary blank audio if signature music asset isn't uploaded yet
     if os.path.exists(config["engine_settings"]["signature_music"]):
-        bg_music = AudioFileClip(config["engine_settings"]["signature_music"]).subclip(0, 50).volumex(0.3)
-        mixed_audio = afx.audio_loop(bg_music, duration=50)
-        final_clip = cropped.set_audio(mixed_audio)
+        bg_music = AudioFileClip(config["engine_settings"]["signature_music"]).subclipped(0, 50).with_volume_scaled(0.3)
+        final_clip = cropped.with_audio(bg_music)
     else:
         final_clip = cropped
     
     print("🖼️ Splicing high-retention automated frame thumbnail...")
-    action_text = TextClip("BOOM!", fontsize=80, color='yellow', font='Arial-Bold', stroke_color='black', stroke_width=4).set_position('center').set_duration(1)
+    action_text = TextClip(text="BOOM!", font_size=80, color='yellow', font='Arial-Bold', stroke_color='black', stroke_width=4).with_position('center').with_duration(1)
     
-    ready_short = CompositeVideoClip([final_clip, action_text.set_start(15)])
+    ready_short = CompositeVideoClip([final_clip, action_text.with_start(15)])
     
     output_name = "ZANE_READY_TO_POST.mp4"
     ready_short.write_videofile(output_name, codec="libx264", audio_codec="aac", fps=30)
