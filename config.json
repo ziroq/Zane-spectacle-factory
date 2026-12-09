@@ -1,0 +1,18 @@
+{
+  "target_channels": [
+    "UCX6OQ3DkcsbYNE6H8uQQuVA", 
+    "UCvsnGidsPfFi8A06zo0gO3A",
+    "UC_hzb_kW_kvVzS3g09S9v6Q",
+    "UCA39nBlft6Naww7fKAsZ4gA",
+    "UC9Y96gOclS8Meq3_07BiawA",
+    "UCsooa4yRKGN_zEE8iknghZA",
+    "UCbu2df04R35iz-c5_pB_7Sg"
+  ],
+  "engine_settings": {
+    "aspect_ratio": "9:16",
+    "saturation_boost": 1.10,
+    "contrast_boost": 1.05,
+    "duration_seconds": 50,
+    "signature_music": "assets/zane_bassline.mp3"
+  }
+}
