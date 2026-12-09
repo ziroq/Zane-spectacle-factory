@@ -11,10 +11,10 @@ jobs:
 
     steps:
     - name: Clone Code Workspace
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
 
     - name: Boot Python 3.10 Runtime Environment
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.10'
 
@@ -35,7 +35,8 @@ jobs:
         python auto_factory.py
 
     - name: Deliver Instantly Deployable Video Asset
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: Zane-Instant-Publish-Short
         path: ZANE_READY_TO_POST.mp4
+        
