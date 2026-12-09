@@ -22,7 +22,8 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y ffmpeg imagemagick
-        sudo sed -i 's/<policy domain="path" rights="none" pattern="@\*"/<!-- <policy domain="path" rights="none" pattern="@\*" \/> -->/g' /etc/ImageMagick-6/policy.xml
+        # Smart dynamic wildcard match for any version of ImageMagick installed on the system
+        sudo sed -i 's/<policy domain="path" rights="none" pattern="@\*"/<!-- <policy domain="path" rights="none" pattern="@\*" \/> -->/g' /etc/ImageMagick-*/policy.xml
 
     - name: Load Video Engine Core Packages
       run: |
@@ -39,4 +40,3 @@ jobs:
       with:
         name: Zane-Instant-Publish-Short
         path: ZANE_READY_TO_POST.mp4
-        
