@@ -1,9 +1,11 @@
 name: Zane Automated Video Output Engine
 
 on:
-  schedule:
-    - cron: '0 17 * * *'
   workflow_dispatch:
+    inputs:
+      download_url:
+        description: 'Paste your direct cloud download link here (Google Drive / Dropbox / Direct MP4 link)'
+        required: true
 
 jobs:
   build-and-render:
@@ -22,18 +24,16 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y ffmpeg imagemagick
-        # Smart dynamic wildcard match for any version of ImageMagick installed on the system
         sudo sed -i 's/<policy domain="path" rights="none" pattern="@\*"/<!-- <policy domain="path" rights="none" pattern="@\*" \/> -->/g' /etc/ImageMagick-*/policy.xml
 
     - name: Load Video Engine Core Packages
       run: |
-        pip install yt-dlp moviepy requests
+        pip install moviepy requests
 
+    # Executes the pipeline passing your direct form URL into the script
     - name: Trigger Processing Factory Run
-      env:
-        YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
       run: |
-        python auto_factory.py
+        python auto_factory.py "${{ github.event.inputs.download_url }}"
 
     - name: Deliver Instantly Deployable Video Asset
       uses: actions/upload-artifact@v4
