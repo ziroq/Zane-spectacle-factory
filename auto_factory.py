@@ -318,21 +318,51 @@ def download_google_drive_file(drive_url: str, destination: Path, config: dict):
 # ================================================================
 
 def resolve_font(requested_font: str) -> str:
-    candidates = [
-        requested_font,
-        "/usr/share/fonts/truetype/msttcorefonts/Arial_Bold.ttf",
-        "/usr/share/fonts/truetype/msttcorefonts/arialbd.ttf",
+    import subprocess
+    import os
+
+    fallback_fonts = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
     ]
 
-    for font in candidates:
-        if font and (os.path.isfile(font) or font == requested_font):
-            return font
+    # Check whether the requested font is an actual file.
+    if requested_font and os.path.isfile(requested_font):
+        return requested_font
 
-    logger.warning("Requested font not found. Using DejaVu Sans Bold.")
-    return "DejaVuSans-Bold"
+    # Ask Ubuntu fontconfig to locate the requested font.
+    try:
+        result = subprocess.run(
+            [
+                "fc-match",
+                "-f",
+                "%{file}",
+                requested_font
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True
+        )
 
+        resolved_font = result.stdout.strip()
+
+        if resolved_font and os.path.isfile(resolved_font):
+            return resolved_font
+
+    except (subprocess.SubprocessError, OSError):
+        pass
+
+    # Guaranteed fallback candidates.
+    for font_path in fallback_fonts:
+        if os.path.isfile(font_path):
+            return font_path
+
+    raise RuntimeError(
+        "FATAL: No usable TrueType font found. "
+        "Install fonts-dejavu-core on Ubuntu."
+    )
 
 # ================================================================
 # CENTER-CROP TO VERTICAL 9:16
