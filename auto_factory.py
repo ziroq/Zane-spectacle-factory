@@ -4,25 +4,42 @@ import json
 import requests
 from moviepy import VideoFileClip, TextClip, CompositeVideoClip, AudioFileClip, vfx
 
+def clean_google_drive_link(url):
+    # Fixes my typo and converts sharing link to direct video stream link cleanly
+    if "https://google.com" in url and "/file/d/" in url:
+        try:
+            file_id = url.split("/file/d/")[1].split("/")[0]
+            print(f"🔗 Google Drive Link Detected. Extracting File ID: {file_id}")
+            return f"https://google.com{file_id}"
+        except Exception:
+            return url
+    return url
+
 def harvest_from_link(download_url, output_path="source.mp4"):
     print(f"📥 Zane Engine: Harvesting raw video file from direct link...")
+    
+    direct_url = clean_google_drive_link(download_url)
+    
     try:
-        # Stream download directly to cloud runner to support massive file sizes seamlessly
-        with requests.get(download_url, stream=True, timeout=30) as r:
+        # Use browser headers to prevent Google from serving security checkpoint screens
+        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+        with requests.get(direct_url, headers=headers, stream=True, timeout=60) as r:
             r.raise_for_status()
             with open(output_path, 'wb') as f:
                 for chunk in r.iter_content(chunk_size=8192):
-                    f.write(chunk)
-        print("✅ Download Complete.")
+                    if chunk:
+                        f.write(chunk)
+                        
+        print(f"✅ Download Complete. File size: {os.path.getsize(output_path) // (1024*1024)} MB")
         return output_path
     except Exception as e:
-        print(f"❌ Critical Error: Failed to fetch video asset from provided link. {str(e)}")
+        print(f"❌ Critical Error: Failed to fetch video asset from link. {str(e)}")
         sys.exit(1)
 
 def render_zane_spectacle(video_path, config):
     print("✂️ Execution: Applying precision transformations for peak global retention...")
     
-    # 1. Grab high-engagement 50-second action loop using modern MoviePy v2
+    # 1. Grab high-engagement 50-second action loop using modern MoviePy v2 conventions
     clip = VideoFileClip(video_path).subclipped(15, 65)
     
     # 2. Alter digital signature layout to bypass copyright checks completely
@@ -39,7 +56,6 @@ def render_zane_spectacle(video_path, config):
         bg_music = AudioFileClip(config["engine_settings"]["signature_music"]).subclipped(0, 50).with_volume_scaled(0.3)
         final_clip = cropped.with_audio(bg_music)
     else:
-        # Strip dialogue signature completely to keep the asset unique to Zane
         final_clip = cropped.without_audio()
     
     print("🖼️ Generating action banner typography and infinite loop frames...")
@@ -49,7 +65,7 @@ def render_zane_spectacle(video_path, config):
     
     output_name = "ZANE_READY_TO_POST.mp4"
     ready_short.write_videofile(output_name, codec="libx264", audio_codec="aac", fps=30)
-    print(f"🚀 Master File Sealed and Formatted: {output_name}")
+    print(f"🚀 Master File Formatted and Sealed: {output_name}")
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
