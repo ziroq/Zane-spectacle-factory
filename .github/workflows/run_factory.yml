@@ -1,0 +1,41 @@
+name: Zane Automated Video Output Engine
+
+on:
+  schedule:
+    - cron: '0 17 * * *'
+  workflow_dispatch:
+
+jobs:
+  build-and-render:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Clone Code Workspace
+      uses: actions/checkout@v3
+
+    - name: Boot Python 3.10 Runtime Environment
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Initialize Linux System Video Media Libraries
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg imagemagick
+        sudo sed -i 's/<policy domain="path" rights="none" pattern="@\*"/<!-- <policy domain="path" rights="none" pattern="@\*" \/> -->/g' /etc/ImageMagick-6/policy.xml
+
+    - name: Load Video Engine Core Packages
+      run: |
+        pip install yt-dlp moviepy requests
+
+    - name: Trigger Processing Factory Run
+      env:
+        YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      run: |
+        python auto_factory.py
+
+    - name: Deliver Instantly Deployable Video Asset
+      uses: actions/upload-artifact@v3
+      with:
+        name: Zane-Instant-Publish-Short
+        path: ZANE_READY_TO_POST.mp4
